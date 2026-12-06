@@ -13,14 +13,15 @@
 - Start bash scripts with the strict prelude.
 
   ```bash
-  #!/usr/bin/env -S -- bash -Eeuo pipefail -O dotglob -O nullglob -O extglob -O failglob -O globstar
+  #!/usr/bin/env -S -- bash -Eeuo pipefail -O inherit_errexit -O dotglob -O nullglob -O extglob -O failglob -O globstar
 
   set -o pipefail
+  shopt -s inherit_errexit
   ```
 
-- Keep the redundant `set -o pipefail`. `shellcheck` sees it.
+- Keep the redundant `set -o pipefail; shopt -s inherit_errexit`. `shellcheck` sees it.
 
-- Declare mandatory variables at the entrypoint.
+- Declare mandatory variables at the entry point.
 
   ```bash
   set -o pipefail
