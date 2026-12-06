@@ -14,6 +14,13 @@ paths:
 
 ## Defaults
 
+- Typical script prelude:
+
+  ```javascript
+  #!/usr/bin/env -S -- node
+  "use strict"
+  ```
+
 - Annotate every function signature. Otherwise, add annotations only when inference loses required precision.
 
 - Prefer `const` to `let`. Replace reassignment with conditional expressions, destructuring, `.entries()`, or intermediate constants.

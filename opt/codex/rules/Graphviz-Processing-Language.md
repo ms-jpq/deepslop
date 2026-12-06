@@ -8,7 +8,7 @@ paths:
 
 ## Defaults
 
-- Start standalone `gvpr` scripts with:
+- Typical script prelude:
 
 ```gvpr
 #!/usr/bin/env -S -- gvpr -c -f

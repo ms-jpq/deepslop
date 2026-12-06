@@ -7,10 +7,17 @@ paths:
 
 ## Defaults
 
-```powershell
-Set-StrictMode -Version 'Latest'
-$ErrorActionPreference = 'Stop'
-```
+- Typical script prelude:
+
+  ```powershell
+  #!/usr/bin/env -S -- pwsh -NoProfile -NonInteractive
+
+  Set-StrictMode -Version 'Latest'
+  $ErrorActionPreference = 'Stop'
+  $PSStyle.OutputRendering = 'PlainText'
+  $ProgressPreference = 'SilentlyContinue'
+  $PSNativeCommandUseErrorActionPreference = $true
+  ```
 
 - Use full cmdlet names and named parameters.
 

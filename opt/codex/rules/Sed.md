@@ -9,7 +9,7 @@ paths:
 
 ## Defaults
 
-- Start standalone `sed` scripts with:
+- Typical script prelude:
 
 ```sed
 #!/usr/bin/env -S -- sed -E -f

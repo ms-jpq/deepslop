@@ -16,7 +16,7 @@ paths:
 
 - Apply @./Shell-Scripting.md to recipes.
 
-- Standard prelude:
+- Typical script prelude:
 
   ```make
   MAKEFLAGS += --check-symlink-times

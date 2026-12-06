@@ -10,7 +10,7 @@
 
 ## Defaults
 
-- Start bash scripts with the strict prelude.
+- Typical script prelude:
 
   ```bash
   #!/usr/bin/env -S -- bash -Eeuo pipefail -O inherit_errexit -O dotglob -O nullglob -O extglob -O failglob -O globstar

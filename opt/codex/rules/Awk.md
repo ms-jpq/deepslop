@@ -9,7 +9,7 @@ paths:
 
 ## Defaults
 
-- Start standalone `awk` scripts with:
+- Typical script prelude:
 
 ```awk
 #!/usr/bin/env -S -- awk -f

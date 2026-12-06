@@ -7,6 +7,12 @@ paths:
 
 ## Defaults
 
+- Typical script prelude:
+
+  ```lua
+  #!/usr/bin/env -S -- lua -W --
+  ```
+
 - Prefer `local fn = function(...)` for function declarations.
 
 - Use `table.insert` / `table.remove` instead of manual index arithmetic.

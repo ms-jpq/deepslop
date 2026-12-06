@@ -15,7 +15,7 @@ paths:
 
   - Omit it when `false`, `null`, or no output is an expected successful result.
 
-- Start standalone `jq` scripts with:
+- Typical script prelude:
 
 ```jq
 #!/usr/bin/env -S -- jq --exit-status --from-file
