@@ -1,6 +1,7 @@
-#!/usr/bin/env -S -- bash -Eeuo pipefail -O dotglob -O nullglob -O extglob -O failglob -O globstar
+#!/usr/bin/env -S -- bash -Eeuo pipefail -O inherit_errexit -O dotglob -O nullglob -O extglob -O failglob -O globstar
 
 set -o pipefail
+shopt -s inherit_errexit
 
 BASE="${0%/*}"
 ROOT="$(realpath -- "$BASE/../..")"
@@ -21,7 +22,7 @@ if [[ $OSTYPE == darwin* ]]; then
   SANDBOX+=(--path '/Users' --path "$HOME" --path "$HOME/.local" --path "$HOME/.local/opt" --path '/var/folders' --path '/tmp')
 fi
 
-if CWD="$(~/.local/libexec/dnif.sh "$PWD" '.git' | tac | grep -E --max-count 1 -e '.')" && [[ $CWD != "$PWD" ]]; then
+if CWD="$(~/.local/libexec/dnif.sh "$PWD" '.git' | grep -e . | tail -n 1)" && [[ $CWD != "$PWD" ]]; then
   SANDBOX+=(--dir "$CWD:rw")
 fi
 

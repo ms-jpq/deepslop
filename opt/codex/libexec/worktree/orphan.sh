@@ -1,6 +1,7 @@
-#!/usr/bin/env -S -- bash -Eeuo pipefail -O dotglob -O nullglob -O extglob -O failglob -O globstar
+#!/usr/bin/env -S -- bash -Eeuo pipefail -O inherit_errexit -O dotglob -O nullglob -O extglob -O failglob -O globstar
 
 set -o pipefail
+shopt -s inherit_errexit
 
 DIR="$1"
 BRANCH="$2"
@@ -14,7 +15,7 @@ ROOT="${COMMON%/.git}"
 
 ORPHAN=(git -C "$ROOT" worktree add --quiet --orphan -b "$BRANCH" -- "$DIR")
 
-if [[ -d $DIR ]] && find "$DIR" -mindepth 1 -print -quit | grep --quiet -e .; then
+if [[ -d $DIR ]] && find "$DIR" -mindepth 1 -print -quit | grep -e . > /dev/null; then
   STASH="$(mktemp --dry-run --tmpdir="$ROOT")"
   mv -- "$DIR" "$STASH"
   "${ORPHAN[@]}"

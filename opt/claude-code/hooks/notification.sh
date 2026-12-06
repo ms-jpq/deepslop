@@ -1,6 +1,7 @@
-#!/usr/bin/env -S -- bash -Eeuo pipefail -O dotglob -O nullglob -O extglob -O failglob -O globstar
+#!/usr/bin/env -S -- bash -Eeuo pipefail -O inherit_errexit -O dotglob -O nullglob -O extglob -O failglob -O globstar
 
 set -o pipefail
+shopt -s inherit_errexit
 
 JSON="$(tee)"
 # "${0%/*}/../libexec/log-hooks.sh" "$0" <<< "$JSON"
@@ -27,7 +28,7 @@ Stop | StopFailure)
 
   TRANSCRIPT="$(jq --raw-output '.transcript_path' <<< "$JSON")"
 
-  if tail -n 3 -- "$TRANSCRIPT" 2> /dev/null | jq --raw-output '.promptSource // empty' 2> /dev/null | tail -n 1 | grep --quiet --fixed-strings -- system; then
+  if tail -n 3 -- "$TRANSCRIPT" 2> /dev/null | jq --raw-output '.promptSource // empty' 2> /dev/null | tail -n 1 | grep --fixed-strings -- system > /dev/null; then
     exit
   fi
   MESSAGE="$(jq -e --raw-output '.last_assistant_message' <<< "$JSON")"
