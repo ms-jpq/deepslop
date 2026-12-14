@@ -15,13 +15,8 @@ set +a
 case "$OSTYPE" in
 darwin*)
   export -- SSL_CERT_FILE=/etc/ssl/cert.pem
-  CODEX='/opt/homebrew/bin/codex'
-  ;;
-linux*)
-  CODEX='/usr/bin/codex'
   ;;
 *)
-  exit 2
   ;;
 esac
 
@@ -43,7 +38,7 @@ done
 
 EXEC=(
   "$ROOT/opt/libexec/harness.sh"
-  "$CODEX" "${ARGV[@]}"
+  ~/.local/nix/bin/codex "${ARGV[@]}"
   "$@"
 )
 

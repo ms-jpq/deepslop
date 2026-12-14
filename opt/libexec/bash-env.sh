@@ -4,4 +4,4 @@ set -Eeu -o pipefail
 shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
 
 unset -- BASH_ENV
-PATH="/opt/homebrew/bin:$PATH"
+PATH="$HOME/.local/nix/bin:$PATH"
