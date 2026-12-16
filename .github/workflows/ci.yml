@@ -16,16 +16,11 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
-          cache: pip
-
-      - uses: actions/setup-node@v4
+      - uses: cachix/install-nix-action@master
 
       - run: |-
-          sudo apt-get update
-          sudo apt-get install --yes --no-install-recommends s6 execline rsync b3sum
+          gmake init
+          printf -- '%s\n' "$PWD/var/nix/bin" >> "$GITHUB_PATH"
 
       - run: |-
           gmake lint test

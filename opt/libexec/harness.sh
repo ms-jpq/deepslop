@@ -35,4 +35,4 @@ SANDBOX+=(
 unset -- SHELL VISUAL
 export -- PATH="$ROOT/opt/codex/bin:$PATH" BASH_ENV="$ROOT/opt/libexec/bash-env.sh"
 export -- PAGER=tee
-exec -- ~/.local/libexec/supernice.sh "${SANDBOX[@]}" -- ~/.local/bin/hp "$@"
+exec -- ~/.local/libexec/supernice.sh "${SANDBOX[@]}" -- "$@"

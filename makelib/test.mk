@@ -2,5 +2,5 @@
 
 test: test.node
 
-test.node: ./node_modules/.bin
+test.node: node_modules/.package-lock.json
 	npm run test

@@ -29,6 +29,7 @@ clobber: clean
 CURL := curl --fail --location --no-progress-meter
 VAR := ./var
 TMP := $(VAR)/tmp
+BIN := $(VAR)/nix/bin
 
 $(VAR):
 	mkdir -v -p -- '$@'
