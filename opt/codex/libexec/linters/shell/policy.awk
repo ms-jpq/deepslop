@@ -20,6 +20,9 @@ FNR == 1 {
   if ($0 ~ /\[\[[[:space:]]+-v([[:space:]]|\])/) {
     report("Do not use unsafe [[ -v ... ]]; use [[ -n ${NAME:-} ]].")
   }
+  if ($0 ~ /\$\{[0-9]+:\?/) {
+    report("Do not use :? on positional parameters; set -u already rejects unset arguments.")
+  }
   if ($0 ~ /\]\][[:space:]]*(\|\||&&)[[:space:]]*(continue|break|exit)([[:space:];]|$)/) {
     report("Do not short-circuit from a [[ ... ]] test; use an if block.")
   }
