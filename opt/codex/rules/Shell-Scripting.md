@@ -15,16 +15,16 @@
   ```bash
   #!/usr/bin/env -S -- bash -Eeuo pipefail -O inherit_errexit -O dotglob -O nullglob -O extglob -O failglob -O globstar
 
-  set -o pipefail
+  set -Eeuo pipefail
   shopt -s inherit_errexit
   ```
 
-- Keep the redundant `set -o pipefail; shopt -s inherit_errexit`. `shellcheck` sees it.
+- Keep the redundant `set -Eeuo pipefail; shopt -s inherit_errexit`. `shellcheck` sees it.
 
 - Declare mandatory variables at the entry point.
 
   ```bash
-  set -o pipefail
+  set -Eeuo pipefail
 
   : "${REQUIRED_INPUT?}"
   : "${ANOTHER_REQUIRED_INPUT?}"
