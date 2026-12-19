@@ -6,6 +6,7 @@ init: $(BIN)
 $(BIN): | $(VAR)/nix
 $(VAR)/nix: flake.nix | $(VAR)
 	nix build --extra-experimental-features 'nix-command flakes' --impure --no-write-lock-file --no-link --profile '$@' -- .
+	nix-env --profile '$@' --delete-generations +2
 
 ./.venv/bin: pyproject.toml | $(BIN)
 	'$|/python3' -m venv -- './.venv'
