@@ -1,6 +1,6 @@
 {
   inputs.shellrc = {
-    url = "github:ms-jpq/shell_rc/wang";
+    url = "tarball+https://codeload.github.com/ms-jpq/shell_rc/tar.gz/refs/heads/wang";
     flake = false;
   };
 
