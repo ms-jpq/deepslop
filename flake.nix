@@ -1,9 +1,13 @@
 {
+  inputs.shellrc = {
+    url = "github:ms-jpq/shell_rc/wang";
+    flake = false;
+  };
+
   outputs =
-    _:
+    { shellrc, ... }:
     let
-      src = fetchTarball "https://github.com/ms-jpq/shell_rc/archive/refs/heads/wang.tar.gz";
-      inherit (import src { }) channels toolchains;
+      inherit (import shellrc { }) channels toolchains;
       inherit (channels) stable;
 
       nix = stable.buildEnv {
