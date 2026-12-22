@@ -33,4 +33,4 @@ for LAYER in "${LAYERS[@]}"; do
   env -C "$ROOT/$LAYER" -- "${RSYNC[@]}" --keep-dirlinks -- "$OUT/$LAYER/" .
 done
 
-find "$ROOT" -type f -name '*.md' -exec sed -i -e 's/AGENTS\.md/CLAUDE.md/g' {} +
+find "$ROOT" -type f -name '*.md' -exec sed -E -i -e 's/AGENTS\.md/CLAUDE.md/g' {} +

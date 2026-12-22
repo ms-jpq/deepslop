@@ -1,6 +1,7 @@
 #!/usr/bin/env -S -- awk -f
 
 BEGIN {
+  # Arrays: WORDS
   STATUS = 0
   TEST = ""
 }
@@ -36,6 +37,12 @@ FNR == 1 {
   gsub(/"([^"\\]|\\.)*"|'[^']*'/, "_", LINE)
   gsub(/\\./, "_", LINE)
   sub(/(^|[[:space:]])#.*/, "", LINE)
+  N = split(LINE, WORDS, " ")
+  for (I = 1; I < N; I++) {
+    if (WORDS[I] ~ /(^|[;|&(`])sed$/ && WORDS[I + 1] != "-E") {
+      report("Pass -E as the first argument to sed.")
+    }
+  }
   while (length(LINE)) {
     if (TEST == "") {
       OPEN = index(LINE, "[[")
