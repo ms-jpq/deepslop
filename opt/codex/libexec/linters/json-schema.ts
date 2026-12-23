@@ -12,7 +12,7 @@ import AjvDraft04Module from "ajv-draft-04/dist/index.js"
 import { Ajv2019 } from "ajv/dist/2019.js"
 import { Ajv2020 } from "ajv/dist/2020.js"
 import { Ajv } from "ajv/dist/ajv.js"
-import { parse } from "yaml"
+import { parseAllDocuments } from "yaml"
 
 type Schema = Record<string, unknown>
 
@@ -30,15 +30,21 @@ const schemaDraft = {
   draft2020: /\/draft\/2020-12\/schema#?$/,
 }
 
-const parseSource = (path: string, source: string): unknown => {
+const parseDocuments = (path: string, source: string): unknown[] => {
   switch (extname(path)) {
     case ".json":
-      return JSON.parse(source)
+      return [JSON.parse(source)]
     case ".yaml":
     case ".yml":
-      return parse(source, { merge: true })
+      return parseAllDocuments(source, { merge: true }).map((document): unknown => {
+        const [error] = document.errors
+        if (error) {
+          throw error
+        }
+        return document.toJS()
+      })
     default:
-      return {}
+      return [{}]
   }
 }
 
@@ -72,6 +78,12 @@ const schemaKey = (value: unknown): string | undefined => {
 
 const schemaDocument = (uri: string, value: unknown): Schema => ({ ...schema(value), $id: uri })
 
+const parseSchema = (location: URL, source: string): Schema => {
+  const documents = parseDocuments(location.pathname, source)
+  ok(documents.length === 1, "Expected one schema document")
+  return schemaDocument(location.href, documents[0])
+}
+
 const canonicalUri = (uri: string): string => {
   const location = new URL(uri)
   location.hash = ""
@@ -86,7 +98,7 @@ const readSchema = async (uri: string): Promise<Schema> => {
     case "file:": {
       const path = fileURLToPath(location)
       const source = await readFile(path, encoding)
-      return schemaDocument(location.href, parseSource(path, source))
+      return parseSchema(location, source)
     }
     case "http:":
     case "https:": {
@@ -98,7 +110,7 @@ const readSchema = async (uri: string): Promise<Schema> => {
       const source = await response.text()
       const resolved = new URL(response.url)
       resolved.hash = ""
-      return schemaDocument(resolved.href, parseSource(resolved.pathname, source))
+      return parseSchema(resolved, source)
     }
     default:
       throw new Error(`Unsupported schema URI: ${location.href}`)
@@ -157,26 +169,31 @@ const ajvFor = (schemaDeclaration: string, loadSchema: (uri: string) => Promise<
 }
 
 const validate = async (path: string, { source }: { source: string }): Promise<void> => {
-  const data = parseSource(path, source)
+  const documents = parseDocuments(path, source)
   const declaration = modeline(source)
-  const schemaDeclaration = declaration ?? schemaKey(data)
-  if (schemaDeclaration === undefined) {
-    return
-  }
-
   const loadSchema = loader()
-  const isSchema = schemaUri.meta.test(schemaDeclaration)
-  const loaded = isSchema
-    ? schemaDocument(pathToFileURL(path).href, data)
-    : await loadSchema(schemaLocation(path, schemaDeclaration))
-  const ajv = ajvFor(schemaKey(loaded) ?? "", loadSchema)
-  const validator = await ajv.compileAsync(loaded)
-  if (isSchema) {
-    return
-  }
+  const validators = new Map<string, JsonSchemaValidator>()
+  for (const [index, data] of documents.entries()) {
+    const schemaDeclaration = declaration ?? schemaKey(data)
+    if (schemaDeclaration === undefined) {
+      continue
+    }
 
-  if (!validator(data)) {
-    throw new Error(ajv.errorsText(validator.errors))
+    if (schemaUri.meta.test(schemaDeclaration)) {
+      const loaded = schemaDocument(pathToFileURL(path).href, data)
+      await ajvFor(schemaKey(loaded) ?? "", loadSchema).compileAsync(loaded)
+      continue
+    }
+
+    const loaded = await loadSchema(schemaLocation(path, schemaDeclaration))
+    const draft = schemaKey(loaded) ?? ""
+    const ajv = validators.get(draft) ?? ajvFor(draft, loadSchema)
+    validators.set(draft, ajv)
+    const validator = await ajv.compileAsync(loaded)
+    if (!validator(data)) {
+      const prefix = documents.length > 1 ? `Document ${index + 1}: ` : ""
+      throw new Error(prefix + ajv.errorsText(validator.errors))
+    }
   }
 }
 
