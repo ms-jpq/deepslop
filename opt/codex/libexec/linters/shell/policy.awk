@@ -37,6 +37,9 @@ FNR == 1 {
   gsub(/"([^"\\]|\\.)*"|'[^']*'/, "_", LINE)
   gsub(/\\./, "_", LINE)
   sub(/(^|[[:space:]])#.*/, "", LINE)
+  if (LINE ~ /\).*;;/) {
+    report("Put ) and ;; on separate lines in case arms.")
+  }
   N = split(LINE, WORDS, " ")
   for (I = 1; I < N; I++) {
     if (WORDS[I] ~ /(^|[;|&(`])sed$/ && WORDS[I + 1] != "-E") {

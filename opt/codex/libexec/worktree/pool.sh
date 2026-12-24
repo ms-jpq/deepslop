@@ -81,7 +81,8 @@ set-status)
   NAME="$1"
   STATE="$2"
   case "$STATE" in
-  running | parked | reaped) ;;
+  running | parked | reaped)
+    ;;
   *)
     set -x
     exit 2

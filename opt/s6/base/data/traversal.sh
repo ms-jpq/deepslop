@@ -17,7 +17,8 @@ WANTS="$1"
 LIMIT="$2"
 shift -- 2
 case "$WANTS" in
-. | data/wants) ;;
+. | data/wants)
+  ;;
 *)
   set -x
   exit 2
