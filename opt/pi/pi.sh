@@ -7,13 +7,9 @@ BASE="$(realpath -- "$0")"
 BASE="${BASE%/*}"
 ROOT="$BASE/../.."
 
-set -a
-# shellcheck disable=SC1091
-source -- "$ROOT/.env"
-set +a
-
 PI="$ROOT/node_modules/.bin/pi"
 EXEC=(
+  "$ROOT/var/nix/bin/denv" "$ROOT/.env"
   "$ROOT/opt/libexec/harness.sh"
   "$PI" "$@"
 )

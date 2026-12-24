@@ -10,10 +10,6 @@ DST_DIR="${DST%/*}"
 ROOT="$(realpath -- "$BASE/../../..")"
 
 export -- CODEX_HOME="$ROOT/var/codex"
-set -a
-# shellcheck disable=SC1091
-source -- "$ROOT/.env"
-set +a
 
 mkdir -p -- "$DST_DIR"
 if [[ -L $DST ]]; then
@@ -21,4 +17,4 @@ if [[ -L $DST ]]; then
 fi
 touch -- "$DST"
 
-envsubst < "$SRC" | "$BASE/materialize-profile.awk" - "$DST" | sponge -- "$DST"
+"$ROOT/var/nix/bin/denv" "$ROOT/.env" "$ROOT/var/nix/bin/envsubst" < "$SRC" | "$BASE/materialize-profile.awk" - "$DST" | sponge -- "$DST"

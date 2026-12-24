@@ -21,16 +21,13 @@ case "$PROGRAM" in
   ;;
 *)
   shift -- 1
-  set -a
-  # shellcheck disable=SC1091
-  source -- "$DIR/../../.env"
-  set +a
+  ROOT="$DIR/../.."
 
   for DIR in "${DIRS[@]}"; do
     SH="$DIR/llm-$PROGRAM.sh"
     if [[ -x $SH ]]; then
       PATH="$DIR:$PATH"
-      exec -- "$SH" "$@"
+      exec -- "$ROOT/var/nix/bin/denv" "$ROOT/.env" "$SH" "$@"
     fi
   done
   set -x

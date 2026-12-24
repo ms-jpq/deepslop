@@ -10,9 +10,13 @@
       inherit (import shellrc { }) channels toolchains;
       inherit (channels) stable;
 
+      denv = stable.linkFarm "denv" {
+        "bin/denv" = "${shellrc}/zsh/dev/bin/denv.py";
+      };
+
       nix = stable.buildEnv {
         name = "deepslop-tools";
-        paths = with toolchains; go ++ python ++ sh ++ toml ++ unix;
+        paths = with toolchains; go ++ python ++ sh ++ toml ++ unix ++ [ denv ];
       };
     in
     {

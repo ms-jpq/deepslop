@@ -16,15 +16,12 @@ $(VAR)/codex: | $(VAR)
 
 define CO_PROFILE_TEMPLATE
 co: $(VAR)/codex/$1.config.toml
-$(VAR)/codex/$1.config.toml: $(CO)/profiles/$1.toml $(CO)/libexec/materialize-profile.sh $(CO)/libexec/materialize-profile.awk | $(VAR)/codex
+$(VAR)/codex/$1.config.toml: $(CO)/profiles/$1.toml $(CO)/libexec/materialize-profile.sh $(CO)/libexec/materialize-profile.awk | $(VAR)/codex $(BIN)
 	'$(CO)/libexec/materialize-profile.sh' '$$<' '$$@'
 endef
 
 $(foreach profile,$(CO_PROFILES),$(eval $(call CO_PROFILE_TEMPLATE,$(profile))))
 
 $(VAR)/codex/model_catalog.json: $(CO)/libexec/model_catalog.jq | $(VAR)/codex
-	set -a
-	source -- ./.env
-	set +a
 	URL="https://openrouter.ai/api/v1/models"
 	$(CURL) -- "$$URL" | '$<' > '$@'

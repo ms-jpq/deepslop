@@ -7,11 +7,6 @@ BASE="$(realpath -- "$0")"
 BASE="${BASE%/*}"
 ROOT="$BASE/../.."
 
-set -a
-# shellcheck disable=SC1091
-source -- "$ROOT/.env"
-set +a
-
 case "$OSTYPE" in
 darwin*)
   export -- SSL_CERT_FILE=/etc/ssl/cert.pem
@@ -20,7 +15,8 @@ darwin*)
   ;;
 esac
 
-MCP="$(envsubst < "$ROOT/opt/claude-code/local-plugins/omnibus/.mcp.json")"
+DENV=("$ROOT/var/nix/bin/denv" "$ROOT/.env")
+MCP="$("${DENV[@]}" "$ROOT/var/nix/bin/envsubst" < "$ROOT/opt/claude-code/local-plugins/omnibus/.mcp.json")"
 LS="$(jq -e 'del(."$schema")' "$BASE/codex.json" | "$BASE/libexec/codex.jq" --raw-output --argjson mcp "$MCP")"
 readarray -t LINES --- <<< "$LS"
 
@@ -37,6 +33,7 @@ for LINE in "${LINES[@]}"; do
 done
 
 EXEC=(
+  "${DENV[@]}"
   "$ROOT/opt/libexec/harness.sh"
   ~/.local/nix/bin/codex "${ARGV[@]}"
   "$@"

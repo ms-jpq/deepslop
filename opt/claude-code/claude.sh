@@ -7,11 +7,6 @@ BASE="$(realpath -- "$0")"
 BASE="${BASE%/*}"
 ROOT="$BASE/../.."
 
-set -a
-# shellcheck disable=SC1091
-source -- "$ROOT/.env"
-set +a
-
 case "$OSTYPE" in
 darwin*)
   CC='/opt/homebrew/bin/claude'
@@ -37,6 +32,7 @@ for PLUGIN in "${PLUGINS[@]}"; do
 done
 
 EXEC=(
+  "$ROOT/var/nix/bin/denv" "$ROOT/.env"
   "$ROOT/opt/libexec/harness.sh"
   "$CC" "${ARGV[@]}"
 )
